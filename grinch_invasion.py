@@ -11,6 +11,7 @@ from button import Button
 from snowman import Snowman
 from bullet import Bullet
 from grinch import Grinch
+from utils import resource_path
 
 class GrinchInvasion:
     """Overall class to manage game assets and behavior"""
@@ -18,6 +19,7 @@ class GrinchInvasion:
     def __init__(self):
         """Initialize the background settings, needed to make Pygame work properly."""
         pygame.init()
+        pygame.mixer.init()
         self.clock = pygame.time.Clock()
         """
         The clock ticks once on each pass through the main loop. Anytime the loop processes faster than the rate we
@@ -41,6 +43,12 @@ class GrinchInvasion:
         self.grinches = pygame.sprite.Group()
 
         self._create_fleet()
+
+        # Initialize audio and start with the volume on.
+        self.volume_enabled = True
+        pygame.mixer.music.load(resource_path("sounds/music.mp3"))
+        pygame.mixer.music.play(-1)
+        self.shot_sound = pygame.mixer.Sound(resource_path("sounds/shot.mp3"))
 
         # Start the game in an active state.
         self.game_active = False
@@ -114,6 +122,8 @@ class GrinchInvasion:
              self.bullets, self.grinches, True, True)
         
         if collisions:
+             if self.volume_enabled:
+                  self.shot_sound.play()
              for grinches in collisions.values():
                 self.stats.score += self.settings.grinch_points * len(grinches)
              self.sb.prep_score()
@@ -213,6 +223,18 @@ class GrinchInvasion:
              self._fire_bullet()
         elif event.key == pygame.K_RETURN:
             self.pause_game()
+        elif event.key == pygame.K_s:
+            self._toggle_volume()
+
+    def _toggle_volume(self):
+        """Toggle background music and sound effects."""
+        self.volume_enabled = not self.volume_enabled
+        if self.volume_enabled:
+            pygame.mixer.music.unpause()
+        else:
+            pygame.mixer.music.pause()
+            pygame.mixer.stop()
+        self.sb.prep_volume()
 
     def pause_game(self):
          """Toggle pause state and show pause button."""

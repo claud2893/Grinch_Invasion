@@ -2,6 +2,7 @@ import pygame.font
 from pygame.sprite import Group
 
 from snowman import Snowman
+from utils import resource_path
 
 class Scoreboard:
     """A class to report scoring information."""
@@ -23,6 +24,7 @@ class Scoreboard:
         self.prep_high_score()
         self.prep_level()
         self.prep_snowmen()
+        self.prep_volume()
 
     def prep_score(self):
         """Turn the score into a rendered image."""
@@ -70,11 +72,22 @@ class Scoreboard:
             snowman.rect.y = 10
             self.snowmen.add(snowman)
 
+    def prep_volume(self):
+        """Prepare the volume icon below the level counter."""
+        volume_enabled = getattr(self.ai_game, "volume_enabled", True)
+        icon_name = "images/volume-on.png" if volume_enabled else "images/volume-off.png"
+        icon = pygame.image.load(resource_path(icon_name))
+        self.volume_image = pygame.transform.smoothscale(icon, (48, 48))
+        self.volume_rect = self.volume_image.get_rect()
+        self.volume_rect.right = self.level_rect.right
+        self.volume_rect.top = self.level_rect.bottom + 10
+
     def show_score(self):
         """Draw score, snowmen and level to the screen."""
         self.screen.blit(self.score_image, self.score_rect)
         self.screen.blit(self.high_score_image, self.high_score_rect)
         self.screen.blit(self.level_image, self.level_rect)
+        self.screen.blit(self.volume_image, self.volume_rect)
         self.snowmen.draw(self.screen)
 
     def check_high_score(self):

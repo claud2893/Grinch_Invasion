@@ -11,7 +11,7 @@ class Grinch(Sprite):
         self.settings = ai_game.settings
 
         # Load the grinch image and set its rect attribute.
-        self.image = pygame.image.load(resource_path('images\grinch.png'))
+        self.image = pygame.image.load(resource_path('images/grinch.png'))
         self.rect = self.image.get_rect()
 
         # Start each new grinch near the top left of the screen.
