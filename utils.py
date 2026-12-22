@@ -6,6 +6,6 @@ def resource_path(relative_path):
     try:
         base_path = sys._MEIPASS  # When packaged by PyInstaller
     except AttributeError:
-        base_path = os.path.abspath(".")  # When running directly
+        base_path = os.path.dirname(os.path.abspath(__file__))
 
     return os.path.join(base_path, relative_path)
